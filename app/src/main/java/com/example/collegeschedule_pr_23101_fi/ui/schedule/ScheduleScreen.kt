@@ -25,10 +25,7 @@ import com.example.collegeschedule_pr_23101_fi.utils.getWeekDateRange
 import kotlinx.coroutines.launch
 
 @Composable
-fun ScheduleScreen(
-    favoritesManager: FavoritesManager,
-    initialGroup: String = "ИС-12"
-) {
+fun ScheduleScreen(favoritesManager: FavoritesManager, initialGroup: String = "ИС-12") {
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
     var groups by remember { mutableStateOf<List<String>>(emptyList()) }
     var selectedGroup by remember { mutableStateOf(initialGroup) }
@@ -47,10 +44,12 @@ fun ScheduleScreen(
         }
     }
 
+    // Проверка, в избранном ли текущая группа
     LaunchedEffect(selectedGroup) {
         isFavorite = favoritesManager.getFavorites().contains(selectedGroup)
     }
 
+    // Загрузка расписания
     LaunchedEffect(selectedGroup) {
         if (selectedGroup.isBlank()) return@LaunchedEffect
         loading = true
@@ -99,7 +98,7 @@ fun ScheduleScreen(
                     )
                 }
             }
-            ScheduleList(schedule)
+            ScheduleList(schedule, selectedGroup = selectedGroup)
         }
     }
 }

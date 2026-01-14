@@ -24,12 +24,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.collegeschedule_pr_23101_fi.R
+import com.example.collegeschedule_pr_23101_fi.data.dto.LessonGroupPart
 import com.example.collegeschedule_pr_23101_fi.data.dto.ScheduleByDateDto
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 @Composable
-fun ScheduleList(data: List<ScheduleByDateDto>) {
+fun ScheduleList(data: List<ScheduleByDateDto>, selectedGroup: String) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(data) { day ->
             val dateStr = try {
@@ -41,7 +42,7 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
             }
 
             Text(
-                "$dateStr (${day.weekday})",
+                "$selectedGroup — $dateStr (${day.weekday})",
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -101,15 +102,13 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Column {
                                                     Text(
-                                                        "${info.subject} (${getGroupPartLabel(
-                                                            groupPart.toString()
-                                                        )})",
+                                                        "${info.subject} (${getGroupPartLabel(groupPart)})",
                                                         fontWeight = FontWeight.Medium
                                                     )
                                                     Text("${info.teacher} — ${info.teacherPosition}")
                                                     Row {
                                                         Text("Ауд. ${info.classroom}, ${info.building}", fontSize = 12.sp)
-                                                        Spacer(modifier = Modifier.width(4.dp))
+                                                        Spacer(modifier = Modifier.weight(1f))
                                                         Image(
                                                             painter = getBuildingIcon(info.building),
                                                             contentDescription = "Корпус",
@@ -131,11 +130,11 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
 }
 
 @Composable
-fun getGroupPartLabel(groupPart: String?): String {
+fun getGroupPartLabel(groupPart: LessonGroupPart?): String {
     return when (groupPart) {
-        "FULL" -> "FULL"
-        "SUB1" -> "SUB1"
-        "SUB2" -> "SUB2"
+        LessonGroupPart.FULL -> "FULL"
+        LessonGroupPart.SUB1 -> "SUB1"
+        LessonGroupPart.SUB2 -> "SUB2"
         else -> "FULL"
     }
 }
