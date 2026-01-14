@@ -4,12 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,11 +22,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import com.example.collegeschedule_pr_23101_fi.data.api.ScheduleApi
+import com.example.collegeschedule_pr_23101_fi.data.repository.FavoritesManager
 import com.example.collegeschedule_pr_23101_fi.data.repository.ScheduleRepository
+import com.example.collegeschedule_pr_23101_fi.theme.CollegeSchedulePr23101fiTheme
 import com.example.collegeschedule_pr_23101_fi.ui.schedule.ScheduleScreen
-import com.example.collegeschedule_pr_23101_fi.ui.theme.CollegeSchedulePr23101fiTheme
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -30,17 +34,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val favoritesManager = FavoritesManager(this)
         setContent {
             CollegeSchedulePr23101fiTheme {
-                CollegeScheduleApp()
+                CollegeScheduleApp(favoritesManager)
             }
         }
     }
 }
 
-@PreviewScreenSizes
 @Composable
-fun CollegeScheduleApp() {
+fun CollegeScheduleApp(favoritesManager: FavoritesManager) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
     val retrofit = remember {
@@ -53,27 +57,28 @@ fun CollegeScheduleApp() {
     val api = remember { retrofit.create(ScheduleApi::class.java) }
     val repository = remember { ScheduleRepository(api) }
 
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            AppDestinations.entries.forEach { dest ->
-                NavigationSuiteScaffold().Item(
-                    icon = { Icon(dest.icon, contentDescription = dest.label) },
-                    label = { Text(dest.label) },
-                    selected = dest == currentDestination,
-                    onClick = { currentDestination = dest }
-                )
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                AppDestinations.entries.forEach { dest ->
+                    NavigationBarItem(
+                        icon = { Icon(dest.icon, contentDescription = dest.label) },
+                        label = { Text(dest.label) },
+                        selected = dest == currentDestination,
+                        onClick = { currentDestination = dest }
+                    )
+                }
             }
         }
     ) { innerPadding ->
-        Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
-            when (currentDestination) {
-                AppDestinations.HOME -> ScheduleScreen(repository)
-                AppDestinations.FAVORITES -> Text("Избранные группы", modifier = Modifier.padding(padding))
-                AppDestinations.PROFILE -> Text("Профиль студента", modifier = Modifier.padding(padding))
-            }
+        when (currentDestination) {
+            AppDestinations.HOME -> ScheduleScreen(favoritesManager = favoritesManager)
+            AppDestinations.FAVORITES -> Text("Избранные группы", modifier = Modifier.padding(innerPadding))
+            AppDestinations.PROFILE -> Text("Профиль студента", modifier = Modifier.padding(innerPadding))
         }
     }
 }
+
 enum class AppDestinations(
     val label: String,
     val icon: ImageVector,
