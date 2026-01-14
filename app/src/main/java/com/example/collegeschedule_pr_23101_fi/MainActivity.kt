@@ -6,10 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,9 +22,10 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import com.example.collegeschedule_pr_23101_fi.data.api.ScheduleApi
 import com.example.collegeschedule_pr_23101_fi.data.repository.ScheduleRepository
 import com.example.collegeschedule_pr_23101_fi.ui.schedule.ScheduleScreen
-import com.example.collegeschedule_pr_23101_fi.theme.CollegeSchedulePr23101fiTheme
+import com.example.collegeschedule_pr_23101_fi.ui.theme.CollegeSchedulePr23101fiTheme
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,49 +37,44 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 @PreviewScreenSizes
 @Composable
 fun CollegeScheduleApp() {
-    var currentDestination by rememberSaveable {
-        mutableStateOf(AppDestinations.HOME) }
+    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+
     val retrofit = remember {
         Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:5291/")
+            .baseUrl("http://10.0.2.2:5291/") // Адрес локального сервера
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
+
     val api = remember { retrofit.create(ScheduleApi::class.java) }
     val repository = remember { ScheduleRepository(api) }
+
     NavigationSuiteScaffold(
         navigationSuiteItems = {
-            AppDestinations.entries.forEach {
-                item(
-                    icon = {
-                        Icon(
-                            it.icon,
-                            contentDescription = it.label
-                        )
-                    },
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
+            AppDestinations.entries.forEach { dest ->
+                NavigationSuiteScaffold().Item(
+                    icon = { Icon(dest.icon, contentDescription = dest.label) },
+                    label = { Text(dest.label) },
+                    selected = dest == currentDestination,
+                    onClick = { currentDestination = dest }
                 )
             }
         }
-    ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    ) { innerPadding ->
+        Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
             when (currentDestination) {
-                AppDestinations.HOME -> ScheduleScreen()
-                AppDestinations.FAVORITES ->
-                    Text("Избранные группы", modifier =
-                        Modifier.padding(innerPadding))
-                AppDestinations.PROFILE ->
-                    Text("Профиль студента", modifier =
-                        Modifier.padding(innerPadding))
+                AppDestinations.HOME -> ScheduleScreen(repository)
+                AppDestinations.FAVORITES -> Text("Избранные группы", modifier = Modifier.padding(padding))
+                AppDestinations.PROFILE -> Text("Профиль студента", modifier = Modifier.padding(padding))
             }
         }
     }
 }
+)
 enum class AppDestinations(
     val label: String,
     val icon: ImageVector,

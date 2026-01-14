@@ -3,10 +3,9 @@ package com.example.collegeschedule_pr_23101_fi.ui.schedule
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,10 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.example.collegeschedule_pr_23101_fi.data.api.RetrofitInstance
 import com.example.collegeschedule_pr_23101_fi.data.repository.FavoritesManager
-import com.example.collegeschedule_pr_23101_fi.data.dto.ScheduleByDateDto
 import com.example.collegeschedule_pr_23101_fi.utils.getWeekDateRange
 
 @Composable
@@ -71,14 +68,12 @@ fun ScheduleScreen(favoritesManager: FavoritesManager) {
                     onGroupSelected = { selectedGroup = it }
                 )
                 IconButton(onClick = {
-                    LaunchedEffect(key1 = selectedGroup) {
-                        if (isFavorite) {
-                            favoritesManager.removeFromFavorites(selectedGroup)
-                        } else {
-                            favoritesManager.addToFavorites(selectedGroup)
-                        }
-                        isFavorite = !isFavorite
+                    if (isFavorite) {
+                        favoritesManager.removeFromFavorites(selectedGroup)
+                    } else {
+                        favoritesManager.addToFavorites(selectedGroup)
                     }
+                    isFavorite = !isFavorite
                 }) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.Favorite,

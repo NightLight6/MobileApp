@@ -46,7 +46,7 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
-                            lesson.groupParts.forEach { (part, info) ->
+                            lesson.groupParts.forEach { (_, info) ->
                                 if (info != null) {
                                     val buildingTint = when (info.building) {
                                         "Главный корпус" -> Color(0xFFE0E0E0)

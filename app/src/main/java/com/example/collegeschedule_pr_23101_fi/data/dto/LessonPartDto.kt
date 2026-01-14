@@ -1,6 +1,9 @@
 package com.example.collegeschedule_pr_23101_fi.data.dto
 
-data class LessonPartDto (
+import androidx.compose.runtime.Immutable
+
+@Immutable
+data class LessonPartDto(
     val subject: String,
     val teacher: String,
     val teacherPosition: String,
