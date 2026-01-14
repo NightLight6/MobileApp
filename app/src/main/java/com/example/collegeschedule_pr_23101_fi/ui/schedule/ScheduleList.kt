@@ -108,7 +108,7 @@ fun ScheduleList(data: List<ScheduleByDateDto>, selectedGroup: String) {
                                                     Text("${info.teacher} — ${info.teacherPosition}")
                                                     Row {
                                                         Text("Ауд. ${info.classroom}, ${info.building}", fontSize = 12.sp)
-                                                        Spacer(modifier = Modifier.weight(1f))
+                                                        Spacer(modifier = Modifier.width(4.dp))
                                                         Image(
                                                             painter = getBuildingIcon(info.building),
                                                             contentDescription = "Корпус",
