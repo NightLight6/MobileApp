@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,11 +15,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.collegeschedule_pr_23101_fi.data.api.RetrofitInstance
+import com.example.collegeschedule_pr_23101_fi.data.dto.ScheduleByDateDto
 import com.example.collegeschedule_pr_23101_fi.data.repository.FavoritesManager
 import com.example.collegeschedule_pr_23101_fi.utils.getWeekDateRange
+import kotlinx.coroutines.launch
 
 @Composable
 fun ScheduleScreen(favoritesManager: FavoritesManager) {
@@ -29,6 +32,8 @@ fun ScheduleScreen(favoritesManager: FavoritesManager) {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var isFavorite by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
 
     // Загрузка списка групп
     LaunchedEffect(Unit) {
@@ -68,12 +73,14 @@ fun ScheduleScreen(favoritesManager: FavoritesManager) {
                     onGroupSelected = { selectedGroup = it }
                 )
                 IconButton(onClick = {
-                    if (isFavorite) {
-                        favoritesManager.removeFromFavorites(selectedGroup)
-                    } else {
-                        favoritesManager.addToFavorites(selectedGroup)
+                    scope.launch {
+                        if (isFavorite) {
+                            favoritesManager.removeFromFavorites(selectedGroup)
+                        } else {
+                            favoritesManager.addToFavorites(selectedGroup)
+                        }
+                        isFavorite = !isFavorite
                     }
-                    isFavorite = !isFavorite
                 }) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.Favorite,

@@ -45,7 +45,7 @@ fun CollegeScheduleApp() {
 
     val retrofit = remember {
         Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:5291/") // Адрес локального сервера
+            .baseUrl("http://10.0.2.2:5291/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
@@ -74,7 +74,6 @@ fun CollegeScheduleApp() {
         }
     }
 }
-)
 enum class AppDestinations(
     val label: String,
     val icon: ImageVector,
