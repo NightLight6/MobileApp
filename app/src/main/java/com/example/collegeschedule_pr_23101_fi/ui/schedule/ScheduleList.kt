@@ -71,7 +71,7 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 16.sp
                             )
-                            lesson.groupParts.forEach { (_, info) ->
+                            lesson.groupParts.forEach { (groupPart, info) ->
                                 if (info != null) {
                                     val buildingTint = when (info.building) {
                                         "Главный корпус" -> Color(0xFFE0E0E0)
@@ -100,18 +100,21 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
                                                 )
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Column {
-                                                    Text(info.subject, fontWeight = FontWeight.Medium)
+                                                    Text(
+                                                        "${info.subject} (${getGroupPartLabel(
+                                                            groupPart.toString()
+                                                        )})",
+                                                        fontWeight = FontWeight.Medium
+                                                    )
                                                     Text("${info.teacher} — ${info.teacherPosition}")
-                                                    Text("Ауд. ${info.classroom}, ${info.building}")
-
                                                     Row {
+                                                        Text("Ауд. ${info.classroom}, ${info.building}", fontSize = 12.sp)
+                                                        Spacer(modifier = Modifier.width(4.dp))
                                                         Image(
                                                             painter = getBuildingIcon(info.building),
                                                             contentDescription = "Корпус",
                                                             modifier = Modifier.size(20.dp)
                                                         )
-                                                        Spacer(modifier = Modifier.width(4.dp))
-                                                        Text(info.building, fontSize = 12.sp)
                                                     }
                                                 }
                                             }
@@ -124,6 +127,16 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
                 }
             }
         }
+    }
+}
+
+@Composable
+fun getGroupPartLabel(groupPart: String?): String {
+    return when (groupPart) {
+        "FULL" -> "FULL"
+        "SUB1" -> "SUB1"
+        "SUB2" -> "SUB2"
+        else -> "FULL"
     }
 }
 

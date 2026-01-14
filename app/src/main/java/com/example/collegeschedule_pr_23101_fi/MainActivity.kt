@@ -49,7 +49,7 @@ fun CollegeScheduleApp(favoritesManager: FavoritesManager) {
 
     val retrofit = remember {
         Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:5291/")
+            .baseUrl("http://10.0.2.2:5268/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
@@ -72,7 +72,7 @@ fun CollegeScheduleApp(favoritesManager: FavoritesManager) {
         }
     ) { innerPadding ->
         when (currentDestination) {
-            AppDestinations.HOME -> ScheduleScreen(favoritesManager = favoritesManager)
+            AppDestinations.HOME -> ScheduleScreen(favoritesManager = favoritesManager) // ✅ Правильная передача
             AppDestinations.FAVORITES -> Text("Избранные группы", modifier = Modifier.padding(innerPadding))
             AppDestinations.PROFILE -> Text("Профиль студента", modifier = Modifier.padding(innerPadding))
         }

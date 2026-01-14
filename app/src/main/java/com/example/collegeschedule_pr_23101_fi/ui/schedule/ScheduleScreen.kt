@@ -35,7 +35,6 @@ fun ScheduleScreen(favoritesManager: FavoritesManager) {
 
     val scope = rememberCoroutineScope()
 
-    // Загрузка списка групп
     LaunchedEffect(Unit) {
         try {
             groups = RetrofitInstance.api.getGroups()
@@ -44,12 +43,10 @@ fun ScheduleScreen(favoritesManager: FavoritesManager) {
         }
     }
 
-    // Проверка, в избранном ли текущая группа
     LaunchedEffect(selectedGroup) {
         isFavorite = favoritesManager.getFavorites().contains(selectedGroup)
     }
 
-    // Загрузка расписания
     LaunchedEffect(selectedGroup) {
         if (selectedGroup.isBlank()) return@LaunchedEffect
         loading = true
@@ -70,7 +67,17 @@ fun ScheduleScreen(favoritesManager: FavoritesManager) {
             Row {
                 GroupSelector(
                     allGroups = groups,
-                    onGroupSelected = { selectedGroup = it }
+                    onGroupSelected = { selectedGroup = it },
+                    onGroupFavorite = { group ->
+                        scope.launch {
+                            if (favoritesManager.getFavorites().contains(group)) {
+                                favoritesManager.removeFromFavorites(group)
+                            } else {
+                                favoritesManager.addToFavorites(group)
+                            }
+                        }
+                    },
+                    favoritesManager = favoritesManager
                 )
                 IconButton(onClick = {
                     scope.launch {

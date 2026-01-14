@@ -1,9 +1,10 @@
 package com.example.collegeschedule_pr_23101_fi.ui.favorites
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,10 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.example.collegeschedule_pr_23101_fi.data.repository.FavoritesManager
 
 @Composable
-fun FavoritesScreen(
-    favoritesManager: FavoritesManager,
-    onGroupSelected: (String) -> Unit
-) {
+fun FavoritesScreen(favoritesManager: FavoritesManager, onGroupSelected: (String) -> Unit) {
     var favorites by remember { mutableStateOf(emptySet<String>()) }
 
     LaunchedEffect(Unit) {
@@ -29,8 +27,8 @@ fun FavoritesScreen(
     if (favorites.isEmpty()) {
         Text("Нет избранных групп", modifier = Modifier.padding(16.dp))
     } else {
-        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            favorites.toList().sorted().forEach { group ->
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            items(favorites.toList().sorted()) { group ->
                 Text(
                     text = group,
                     modifier = Modifier
